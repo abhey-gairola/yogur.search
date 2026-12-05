@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: yogur-search
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: "python -m compileall -q ."
+    startCommand: "python server.py"
+    healthCheckPath: /health
+    autoDeployTrigger: commit
