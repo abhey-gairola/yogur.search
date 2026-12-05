@@ -64,6 +64,27 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, data, 'application/json; charset=utf-8')
 
 if __name__ == '__main__':
+    from engine import connect
+    from crawler import crawl
+
+    def bootstrap():
+        try:
+            with connect() as db:
+                count = db.execute(
+                    'SELECT count(*) FROM pages'
+                ).fetchone()[0]
+
+            if count == 0:
+                count = crawl([
+                    'https://example.org/',
+                    'https://docs.python.org/3/tutorial/index.html'
+                ], 12)
+                print(f'Indexed {count} pages', flush=True)
+
+        except Exception as exc:
+            print('Crawler error:', type(exc).__name__, flush=True)
+
+    threading.Thread(target=bootstrap, daemon=True).start()
     port = int(os.environ.get('PORT', '8000'))
-    print(f'Yogur web service listening on {port}', flush=True)
+    print(f'Yogur listening on {port}', flush=True)
     ThreadingHTTPServer(('0.0.0.0', port), Handler).serve_forever()
